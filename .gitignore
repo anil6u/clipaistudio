@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+*.pyc
+backend/projects/
+node_modules/
+.env
