@@ -1,8 +1,8 @@
-
 import array
 import shutil
 import subprocess
 import threading
+import time
 import uuid
 from pathlib import Path
 
@@ -45,7 +45,7 @@ def download_youtube(pid: str, folder: Path, url: str):
             jobs[pid]["message"] = "Merging video and audio..."
 
     opts = {
-        "format": "bv*[height<=1080]+ba/b[height<=1080]/b",
+        "format": "bv*[height<=720]+ba/b[height<=720]/b",
         "merge_output_format": "mp4",
         "outtmpl": str(folder / "original.%(ext)s"),
         "noplaylist": True,
@@ -108,6 +108,8 @@ LENGTHS = {15, 30, 45, 60, 90, 120}
 
 class ClipIn(BaseModel):
     length: int
+    count: int = 5
+    fmt: str = "normal"  # "normal" or "shorts"
 
 
 def probe_duration(path: Path) -> float:
@@ -120,7 +122,7 @@ def probe_duration(path: Path) -> float:
 
 
 def loudness_per_second(path: Path, duration: float, on_progress):
-    rate = 4000
+    rate = 1000
     cmd = ["ffmpeg", "-v", "error", "-i", str(path), "-vn", "-ac", "1",
            "-ar", str(rate), "-f", "s16le", "-"]
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE)
@@ -131,7 +133,7 @@ def loudness_per_second(path: Path, duration: float, on_progress):
             break
         a = array.array("h")
         a.frombytes(data[: len(data) // 2 * 2])
-        levels.append(sum(abs(x) for x in a) / max(len(a), 1))
+        levels.append(sum(map(abs, a)) / max(len(a), 1))
         on_progress(min(len(levels) / max(duration, 1), 1))
     p.wait()
     return levels
@@ -154,22 +156,23 @@ def pick_windows(levels, length, count):
     return [(s, length) for s in sorted(starts)]
 
 
-def make_clips(pid: str, length: int):
+def make_clips(pid: str, length: int, count: int, fmt: str):
     job = jobs[pid]
     try:
         src = next((PROJECTS_DIR / pid).glob("original.*"))
         duration = probe_duration(src)
         job["clip_message"] = "Listening for the best moments..."
         levels = loudness_per_second(src, duration, lambda f: job.update(clip_progress=int(f * 30)))
-        wins = pick_windows(levels, length, 5)
+        wins = pick_windows(levels, length, count)
         out_dir = PROJECTS_DIR / pid / "clips"
         out_dir.mkdir(exist_ok=True)
         for k, (start, dur) in enumerate(wins, 1):
             job["clip_message"] = f"Cutting clip {k} of {len(wins)}..."
-            out = out_dir / f"clip{k}_{length}s.mp4"
-            cmd = ["ffmpeg", "-y", "-v", "error", "-ss", str(start), "-t", str(dur), "-i", str(src),
-                   "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-c:a", "aac",
-                   "-progress", "pipe:1", "-nostats", str(out)]
+            out = out_dir / f"clip{k}_{length}s_{fmt}_{int(time.time())}.mp4"
+            vf = ["-vf", "scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,setsar=1"] if fmt == "shorts" else []
+            cmd = ["ffmpeg", "-y", "-v", "error", "-ss", str(start), "-t", str(dur), "-i", str(src), *vf,
+                   "-c:v", "libx264", "-preset", "ultrafast", "-crf", "26", "-pix_fmt", "yuv420p",
+                   "-c:a", "aac", "-movflags", "+faststart", "-progress", "pipe:1", "-nostats", str(out)]
             p = subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True)
             for line in p.stdout:
                 if line.startswith("out_time_us="):
@@ -195,10 +198,14 @@ def create_clips(pid: str, body: ClipIn):
         raise HTTPException(400, "Video is not ready yet.")
     if body.length not in LENGTHS:
         raise HTTPException(400, "Choose a valid clip length.")
+    if not 1 <= body.count <= 10:
+        raise HTTPException(400, "Number of clips must be between 1 and 10.")
+    if body.fmt not in ("normal", "shorts"):
+        raise HTTPException(400, "Choose a valid video size.")
     if job.get("clip_status") == "working":
         raise HTTPException(400, "Already working on clips.")
     job.update(clip_status="working", clip_progress=0, clip_message="Starting...", clips=[])
-    threading.Thread(target=make_clips, args=(pid, body.length), daemon=True).start()
+    threading.Thread(target=make_clips, args=(pid, body.length, body.count, body.fmt), daemon=True).start()
     return {"ok": True}
 
 

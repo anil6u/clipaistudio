@@ -6,64 +6,7 @@
 <title>ClipAI Studio</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--onbg:#14091A;--field:#FBF3F5;--panel:#fff;--ink:#12172B;--muted:#5C647D;--line:#D9DDEA;--accent:#5D866C;--rose:#CB7087;--mark:#EDBECA;--err:#C62828;color-scheme:light}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#CB7087 linear-gradient(160deg,#EDBECA 0%,#CB7087 48%,#5D866C 100%) fixed;color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:56px 20px 80px}
-.brand{color:var(--onbg);font:800 18px Bricolage Grotesque,sans-serif;display:flex;align-items:center;gap:10px}
-.brand i{width:14px;height:14px;background:var(--accent);border-radius:3px;display:inline-block}
-h1{color:var(--onbg);font:800 clamp(34px,6vw,54px)/1.05 Bricolage Grotesque,sans-serif;margin:36px 0 12px;letter-spacing:-.02em}
-.sub{color:rgba(20,9,26,.88);margin:0 0 28px;max-width:52ch}
-.strip{height:10px;border-radius:5px;background:rgba(20,9,26,.2);position:relative;margin-bottom:28px;overflow:hidden}
-.strip b{position:absolute;top:0;bottom:0;background:var(--mark)}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
-.tabs{display:flex;gap:6px;margin-bottom:18px}
-.tab{border:0;background:none;color:var(--muted);font:600 15px Figtree,sans-serif;padding:8px 14px;border-radius:8px;cursor:pointer}
-.tab[aria-selected=true]{background:var(--ink);color:#fff}
-.row{display:flex;gap:10px;flex-wrap:wrap}
-input[type=url]{flex:1;min-width:220px;padding:13px 14px;border:1px solid var(--line);border-radius:10px;background:var(--field);color:var(--ink);font:inherit}
-button.go{padding:13px 22px;border:0;border-radius:10px;background:var(--accent);color:var(--onbg);font:600 16px Figtree,sans-serif;cursor:pointer}
-button.go:disabled{opacity:.5;cursor:not-allowed}
-:focus-visible{outline:3px solid var(--onbg);outline-offset:2px}
-.drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:34px 16px;text-align:center;cursor:pointer;color:var(--muted)}
-.drop.over{border-color:var(--accent);color:var(--ink)}
-.drop strong{color:var(--ink);display:block;font-size:17px}
-.hidden{display:none}
-.status{margin-top:22px}
-.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:8px}
-.bar div{height:100%;width:0;background:var(--accent);transition:width .3s}
-.err{color:var(--err);margin-top:14px;word-break:break-word}
-video{width:100%;border-radius:12px;background:#000;margin-top:14px;max-height:420px}
-.title{font:700 20px Bricolage Grotesque,sans-serif;margin:0}
-.next{margin-top:16px;padding:14px;border-left:4px solid var(--mark);background:var(--field);border-radius:6px;color:var(--muted);font-size:15px}
-@media (prefers-reduced-motion:reduce){.bar div{transition:none}}
-
-.strip b{background:var(--accent);transform-origin:left;animation:mark 1.1s cubic-bezier(.2,.8,.2,1) both}
-.strip b:nth-child(2){animation-delay:.25s}.strip b:nth-child(3){animation-delay:.5s}
-.strip em{position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;left:0;background:var(--onbg);animation:head 2.2s cubic-bezier(.5,0,.2,1) both}
-@keyframes mark{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
-@keyframes head{from{left:0}to{left:82%}}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:36px;padding:0;list-style:none;counter-reset:s}
-.steps li{counter-increment:s;color:var(--onbg);font-size:14px;line-height:1.4;border-top:2px solid rgba(20,9,26,.35);padding-top:12px}
-.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--mark);color:var(--ink);font:700 13px Figtree,sans-serif;margin-bottom:8px}
-.steps b{display:block;font:700 16px Bricolage Grotesque,sans-serif}
-footer{margin-top:56px;text-align:center;color:var(--onbg);font-size:14px}
-footer a{color:var(--onbg);text-decoration:none}footer a:hover strong{background:var(--mark)}footer strong{color:var(--onbg);font-weight:600;border-bottom:2px solid var(--mark)}
-@media (max-width:560px){.steps{grid-template-columns:1fr}}
-@media (prefers-reduced-motion:reduce){.strip b,.strip em{animation:none}.strip em{display:none}}
-
-.pct{display:flex;justify-content:space-between;gap:12px}.pct b{font-variant-numeric:tabular-nums}
-.label{font:700 14px Figtree,sans-serif;margin:18px 0 8px;color:var(--muted)}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.chip{border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:600 15px Figtree,sans-serif;padding:9px 16px;border-radius:999px;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
-.clips{display:grid;gap:18px;margin-top:20px}
-.clip{border-top:1px solid var(--line);padding-top:14px}
-.clip .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
-.clip a{color:var(--ink);font-weight:600;font-size:14px;border-bottom:2px solid var(--mark);text-decoration:none}
-.clip video{max-height:300px}
-</style>
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <main>
@@ -73,14 +16,26 @@ footer a{color:var(--onbg);text-decoration:none}footer a:hover strong{background
   <div class="strip" aria-hidden="true"><b style="left:12%;width:7%"></b><b style="left:41%;width:5%"></b><b style="left:68%;width:9%"></b><em></em></div>
 
   <section class="card">
-        <div class="label" style="margin-top:0">Short clip length</div>
-    <div class="chips" id="chips">
-      <button class="chip" data-s="15" aria-pressed="false">15 sec</button>
-      <button class="chip" data-s="30" aria-pressed="true">30 sec</button>
-      <button class="chip" data-s="45" aria-pressed="false">45 sec</button>
-      <button class="chip" data-s="60" aria-pressed="false">60 sec</button>
-      <button class="chip" data-s="90" aria-pressed="false">1:30 min</button>
-      <button class="chip" data-s="120" aria-pressed="false">2 min</button>
+        <div class="label" style="margin-top:0">Clip length</div>
+    <div class="chips" id="chips" data-key="length">
+      <button class="chip" data-v="15" aria-pressed="false">15 sec</button>
+      <button class="chip" data-v="30" aria-pressed="true">30 sec</button>
+      <button class="chip" data-v="45" aria-pressed="false">45 sec</button>
+      <button class="chip" data-v="60" aria-pressed="false">60 sec</button>
+      <button class="chip" data-v="90" aria-pressed="false">1:30 min</button>
+      <button class="chip" data-v="120" aria-pressed="false">2 min</button>
+    </div>
+    <div class="label" style="margin-top:0">Video size</div>
+    <div class="chips" data-key="fmt">
+      <button class="chip" data-v="normal" aria-pressed="true">Normal (16:9)</button>
+      <button class="chip" data-v="shorts" aria-pressed="false">YouTube Shorts (9:16)</button>
+    </div>
+    <div class="label" style="margin-top:0">Number of clips</div>
+    <div class="chips" data-key="count">
+      <button class="chip" data-v="3" aria-pressed="false">3</button>
+      <button class="chip" data-v="5" aria-pressed="true">5</button>
+      <button class="chip" data-v="7" aria-pressed="false">7</button>
+      <button class="chip" data-v="10" aria-pressed="false">10</button>
     </div>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" id="t-yt" aria-selected="true">YouTube link</button>
@@ -128,97 +83,6 @@ footer a{color:var(--onbg);text-decoration:none}footer a:hover strong{background
   <footer>Made by <a href="https://github.com/anil6u" target="_blank" rel="noopener noreferrer"><strong>Anil Marwal</strong></a></footer>
 </main>
 
-<script>
-const $ = id => document.getElementById(id);
-let timer, ctimer, curPid, length = 30, shown = 0;
-
-function tab(which){
-  const yt = which === 'yt';
-  $('p-yt').classList.toggle('hidden', !yt);
-  $('p-up').classList.toggle('hidden', yt);
-  $('t-yt').setAttribute('aria-selected', yt);
-  $('t-up').setAttribute('aria-selected', !yt);
-}
-$('t-yt').onclick = () => tab('yt');
-$('t-up').onclick = () => tab('up');
-
-function begin(){ $('err').textContent=''; $('result').classList.add('hidden'); $('status').classList.remove('hidden'); $('fill').style.width='0%'; $('pct').textContent=''; }
-function fail(m){ $('status').classList.add('hidden'); $('err').textContent = m; $('goYt').disabled=false; }
-
-async function poll(pid){
-  clearInterval(timer);
-  timer = setInterval(async () => {
-    try{
-      const r = await (await fetch('/api/projects/'+pid)).json();
-      $('msg').textContent = r.message;
-      $('fill').style.width = r.progress + '%'; $('pct').textContent = r.status==='downloading' ? r.progress + '%' : '';
-      if(r.status === 'ready'){
-        clearInterval(timer); $('status').classList.add('hidden'); $('goYt').disabled=false;
-        $('vtitle').textContent = r.title; $('player').src = r.video; $('result').classList.remove('hidden'); curPid = pid; resetClips();
-      } else if(r.status === 'error'){ clearInterval(timer); fail(r.message); }
-    }catch(e){ clearInterval(timer); fail('Lost connection to the server. Is it still running?'); }
-  }, 1000);
-}
-
-$('goYt').onclick = async () => {
-  const url = $('url').value.trim();
-  if(!url){ $('err').textContent = 'Paste a YouTube link first.'; return; }
-  begin(); $('goYt').disabled = true;
-  const res = await fetch('/api/youtube', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url})});
-  const data = await res.json();
-  if(!res.ok) return fail(data.detail);
-  poll(data.project_id);
-};
-
-function sendFile(f){
-  if(!f) return;
-  begin(); $('msg').textContent = 'Uploading ' + f.name;
-  const fd = new FormData(); fd.append('file', f);
-  const x = new XMLHttpRequest();
-  x.open('POST', '/api/upload');
-  x.upload.onprogress = e => { if(e.lengthComputable){ const p = Math.round(e.loaded*100/e.total); $('fill').style.width = p+'%'; $('pct').textContent = p+'%'; } };
-  x.onload = () => { let d = {}; try{ d = JSON.parse(x.responseText); }catch(e){} (x.status >= 200 && x.status < 300) ? poll(d.project_id) : fail(d.detail || 'Upload failed.'); };
-  x.onerror = () => fail('Upload failed. Is the server running?');
-  x.send(fd);
-}
-
-function resetClips(){
-  clearInterval(ctimer); shown = 0; $('clips').innerHTML = ''; $('cerr').textContent = '';
-  $('cstatus').classList.add('hidden'); $('goClips').disabled = false;
-}
-const mmss = t => Math.floor(t/60) + ':' + String(Math.floor(t%60)).padStart(2,'0');
-
-document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
-  length = +c.dataset.s;
-  document.querySelectorAll('.chip').forEach(o => o.setAttribute('aria-pressed', o === c));
-});
-
-$('goClips').onclick = async () => {
-  resetClips(); $('goClips').disabled = true; $('cstatus').classList.remove('hidden');
-  $('cmsg').textContent = 'Starting...'; $('cfill').style.width = '0%'; $('cpct').textContent = '0%';
-  const res = await fetch('/api/projects/' + curPid + '/clips', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({length})});
-  if(!res.ok){ const d = await res.json(); $('cerr').textContent = d.detail; $('cstatus').classList.add('hidden'); $('goClips').disabled = false; return; }
-  ctimer = setInterval(async () => {
-    try{
-      const r = await (await fetch('/api/projects/' + curPid)).json();
-      $('cmsg').textContent = r.clip_message; $('cfill').style.width = r.clip_progress + '%'; $('cpct').textContent = r.clip_progress + '%';
-      (r.clips || []).slice(shown).forEach((c, i) => {
-        const n = shown + i + 1;
-        const d = document.createElement('div'); d.className = 'clip';
-        d.innerHTML = '<div class="meta"><span>Clip ' + n + ' · ' + mmss(c.start) + ' – ' + mmss(c.end) + '</span><a href="' + c.url + '" download>Download</a></div><video controls src="' + c.url + '"></video>';
-        $('clips').appendChild(d);
-      });
-      shown = (r.clips || []).length;
-      if(r.clip_status === 'done'){ clearInterval(ctimer); $('goClips').disabled = false; }
-      if(r.clip_status === 'error'){ clearInterval(ctimer); $('cerr').textContent = r.clip_message; $('goClips').disabled = false; }
-    }catch(e){ clearInterval(ctimer); $('cerr').textContent = 'Lost connection to the server.'; $('goClips').disabled = false; }
-  }, 800);
-};
-$('file').onchange = e => sendFile(e.target.files[0]);
-const drop = $('drop');
-['dragover','dragenter'].forEach(ev => drop.addEventListener(ev, e => {e.preventDefault(); drop.classList.add('over');}));
-['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => {e.preventDefault(); drop.classList.remove('over');}));
-drop.addEventListener('drop', e => sendFile(e.dataTransfer.files[0]));
-</script>
+<script src="/app.js"></script>
 </body>
 </html>
